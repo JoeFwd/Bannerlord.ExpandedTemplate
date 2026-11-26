@@ -53,6 +53,34 @@ public class GetEquipmentPoolsUtilShould
         Assert.That(actual, Is.EqualTo(expected));
     }
 
+    [Test]
+    public void FallBackToSiegeEquipmentPoolsWhenStealthHasNoEquipment()
+    {
+        IList<EquipmentPoolModel> siegePools = new List<EquipmentPoolModel> { _equipmentPool };
+        SetUpEncounter(EncounterType.Stealth, new List<EquipmentPoolModel>());
+        _troopSiegeEquipmentProvider.Setup(provider => provider.GetSiegeTroopEquipmentPools(TroopId))
+            .Returns(siegePools);
+
+        IList<EquipmentPoolModel> actual = _getEquipmentPoolsUtil.GetEquipmentPools(TroopId);
+
+        Assert.That(actual, Is.EqualTo(siegePools));
+    }
+
+    [Test]
+    public void FallBackToBattleEquipmentPoolsWhenStealthAndSiegeHaveNoEquipment()
+    {
+        IList<EquipmentPoolModel> battlePools = new List<EquipmentPoolModel> { _equipmentPool };
+        SetUpEncounter(EncounterType.Stealth, new List<EquipmentPoolModel>());
+        _troopSiegeEquipmentProvider.Setup(provider => provider.GetSiegeTroopEquipmentPools(TroopId))
+            .Returns(new List<EquipmentPoolModel>());
+        _troopBattleEquipmentProvider.Setup(provider => provider.GetBattleTroopEquipmentPools(TroopId))
+            .Returns(battlePools);
+
+        IList<EquipmentPoolModel> actual = _getEquipmentPoolsUtil.GetEquipmentPools(TroopId);
+
+        Assert.That(actual, Is.EqualTo(battlePools));
+    }
+
     [TestCase(EncounterType.Battle)]
     [TestCase(EncounterType.Siege)]
     [TestCase(EncounterType.Civilian)]
@@ -60,6 +88,10 @@ public class GetEquipmentPoolsUtilShould
     public void LogWhenTheEncounterTypeHasNoEquipment(EncounterType encounterType)
     {
         SetUpEncounter(encounterType, new List<EquipmentPoolModel>());
+        _troopSiegeEquipmentProvider.Setup(provider => provider.GetSiegeTroopEquipmentPools(TroopId))
+            .Returns(new List<EquipmentPoolModel>());
+        _troopBattleEquipmentProvider.Setup(provider => provider.GetBattleTroopEquipmentPools(TroopId))
+            .Returns(new List<EquipmentPoolModel>());
 
         _getEquipmentPoolsUtil.GetEquipmentPools(TroopId);
 

@@ -49,6 +49,21 @@ public class GetEquipmentPoolsUtil : IGetEquipmentPoolsUtil
             _ => _troopBattleEquipmentProvider.GetBattleTroopEquipmentPools(troopId)
         };
 
+        // Native hideout missions run in stealth mode, so troops without stealth equipment wear their siege equipment,
+        // or their battle equipment if they have neither.
+        if (_encounterTypeProvider.GetEncounterType() == EncounterType.Stealth &&
+            !equipmentPools.SelectMany(e => e.GetEquipmentLoadouts()).Any())
+        {
+            _logger.Debug($"Troop '{troopId}' has no stealth equipment, falling back to siege equipment.");
+            equipmentPools = _troopSiegeEquipmentProvider.GetSiegeTroopEquipmentPools(troopId);
+
+            if (!equipmentPools.SelectMany(e => e.GetEquipmentLoadouts()).Any())
+            {
+                _logger.Debug($"Troop '{troopId}' has no siege equipment, falling back to battle equipment.");
+                equipmentPools = _troopBattleEquipmentProvider.GetBattleTroopEquipmentPools(troopId);
+            }
+        }
+
         if (!equipmentPools.SelectMany(e => e.GetEquipmentLoadouts()).Any())
             _logger.Warn(
                 $"No equipment found for troop '{troopId}' in {_encounterTypeProvider.GetEncounterType()} encounter.");
