@@ -20,6 +20,12 @@
     <GameVersionWithPrefix>v$(GameVersion)</GameVersionWithPrefix>
   </PropertyGroup>
 
+  <!-- One deploy per build: the three target frameworks otherwise run the cleaning CopyFolder into the same
+       Modules folder in parallel and delete each other's files. The game loads the netstandard2.0 output. -->
+  <PropertyGroup Condition="'$(TargetFramework)' != 'netstandard2.0'">
+    <ModuleId></ModuleId>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="Bannerlord.BuildResources" Version="1.1.0.108" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
     <PackageReference Include="Bannerlord.ReferenceAssemblies.Core" Version="$(GameVersion).*-*" PrivateAssets="All" />
