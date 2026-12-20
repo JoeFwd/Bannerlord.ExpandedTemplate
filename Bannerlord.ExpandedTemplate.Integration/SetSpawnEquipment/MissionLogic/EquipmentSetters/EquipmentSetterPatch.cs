@@ -1,6 +1,7 @@
 using System.Reflection;
 using Bannerlord.ExpandedTemplate.Domain.EquipmentPool;
 using Bannerlord.ExpandedTemplate.Domain.Logging.Port;
+using Bannerlord.ExpandedTemplate.Integration.HeroEquipment;
 using Bannerlord.ExpandedTemplate.Integration.SetSpawnEquipment.Mappers;
 using Harmony.DependencyInjection.Patches;
 using TaleWorlds.CampaignSystem;
@@ -19,6 +20,7 @@ public class EquipmentSetterPatch : IPatch
     private static ILogger _logger;
     private static BannerlordEquipmentMapper _bannerlordEquipmentMapper;
     private static IEquipmentComparison _equipmentComparison;
+    private static HeroSpawnEquipmentRouter _heroSpawnEquipmentRouter;
 
     public EquipmentSetterPatch(HeroEquipmentGetter heroEquipmentGetter,
         IGetEquipmentPool getEquipmentPool,
@@ -26,6 +28,7 @@ public class EquipmentSetterPatch : IPatch
         EquipmentPoolsMapper equipmentPoolsMapper,
         BannerlordEquipmentMapper bannerlordEquipmentMapper,
         IEquipmentComparison equipmentComparison,
+        HeroSpawnEquipmentRouter heroSpawnEquipmentRouter,
         ILoggerFactory loggerFactory)
     {
         _heroEquipmentGetter = heroEquipmentGetter;
@@ -34,6 +37,7 @@ public class EquipmentSetterPatch : IPatch
         _equipmentPoolsMapper = equipmentPoolsMapper;
         _bannerlordEquipmentMapper = bannerlordEquipmentMapper;
         _equipmentComparison = equipmentComparison;
+        _heroSpawnEquipmentRouter = heroSpawnEquipmentRouter;
         _logger = loggerFactory.CreateLogger<EquipmentSetterPatch>();
     }
 
@@ -48,7 +52,9 @@ public class EquipmentSetterPatch : IPatch
     public static bool Prefix(AgentBuildData agentBuildData)
     {
         _logger.Debug($"--- START Equipment for Agent {agentBuildData.AgentCharacter.StringId} ---");
-        
+
+        _heroSpawnEquipmentRouter.Route(agentBuildData);
+
         MBEquipmentRoster? equipmentRosterReference =
             _characterEquipmentRosterReference.GetEquipmentRoster(agentBuildData.AgentCharacter);
     

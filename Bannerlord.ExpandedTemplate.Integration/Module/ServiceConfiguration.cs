@@ -20,6 +20,7 @@ using Bannerlord.ExpandedTemplate.Infrastructure.EquipmentPool.List.Xml;
 using Bannerlord.ExpandedTemplate.Integration.EquipmentPool;
 using Bannerlord.ExpandedTemplate.Integration.EquipmentPool.List.Repositories.Spi;
 using Bannerlord.ExpandedTemplate.Integration.EquipmentPool.Spi;
+using Bannerlord.ExpandedTemplate.Integration.HeroEquipment;
 using Bannerlord.ExpandedTemplate.Integration.SetSpawnEquipment.Mappers;
 using Bannerlord.ExpandedTemplate.Integration.SetSpawnEquipment.MissionLogic.EquipmentSetters;
 using Harmony.DependencyInjection.Patches;
@@ -153,6 +154,13 @@ namespace Bannerlord.ExpandedTemplate.Integration.Module
 
             services.AddTransient<EquipmentFactory>();
             services.AddSingleton<IPatch, EquipmentSetterPatch>();
+
+            // Register hero equipment routing
+            services.AddSingleton<PlayerClanHeroFinder>();
+            services.AddSingleton<HeroEquipmentSets>();
+            services.AddSingleton<HeroSpawnEquipmentRouter>();
+            services.AddTransient<StealthOutfitRouteLogic>();
+            services.AddSingleton<IPatch, StealthSlotBattleGearPatch>();
 
             // Register v1.3 submodule injector
             services.AddSingleton<SubModuleInjector>(sp => new SubModuleInjector(
