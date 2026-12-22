@@ -1,32 +1,38 @@
 using System.Collections.Generic;
-using Bannerlord.ExpandedTemplate.Domain.EquipmentPool.Model;
-using Bannerlord.ExpandedTemplate.Domain.HeroEquipment;
-using Bannerlord.ExpandedTemplate.Domain.HeroEquipment.Model;
+using Bannerlord.ExpandedTemplate.Domain.HeroOutfits;
+using Bannerlord.ExpandedTemplate.Domain.HeroOutfits.Model;
 using Bannerlord.ExpandedTemplate.Domain.Logging.Port;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.Core;
 using TaleWorlds.MountAndBlade;
 
-namespace Bannerlord.ExpandedTemplate.Integration.HeroEquipment;
+namespace Bannerlord.ExpandedTemplate.Integration.HeroOutfits;
 
 /// <summary>
 ///     Re-dresses player clan heroes whom native stealth missions (hideouts, prison breaks, events) put into their
-///     stealth outfit, following the route for stealth encounters.
+///     own stealth outfit: into the outfit routed for the mission, or into their battle outfit when the stealth outfit
+///     is empty.
 /// </summary>
 public sealed class StealthOutfitRouteLogic : MissionLogic, IMissionListener
 {
-    private readonly IHeroEquipmentRouter _heroEquipmentRouter;
+    private readonly IHeroOutfitRouteFinder _heroOutfitRouteFinder;
+    private readonly HeroMissionTypeFinder _heroMissionTypeFinder;
+    private readonly OutfitPlanner _outfitPlanner;
     private readonly PlayerClanHeroFinder _playerClanHeroFinder;
     private readonly HeroEquipmentSets _heroEquipmentSets;
     private readonly ILogger _logger;
     private readonly HashSet<Agent> _agentsInStealthOutfit = new();
 
-    public StealthOutfitRouteLogic(IHeroEquipmentRouter heroEquipmentRouter,
+    public StealthOutfitRouteLogic(IHeroOutfitRouteFinder heroOutfitRouteFinder,
+        HeroMissionTypeFinder heroMissionTypeFinder,
+        OutfitPlanner outfitPlanner,
         PlayerClanHeroFinder playerClanHeroFinder,
         HeroEquipmentSets heroEquipmentSets,
         ILoggerFactory loggerFactory)
     {
-        _heroEquipmentRouter = heroEquipmentRouter;
+        _heroOutfitRouteFinder = heroOutfitRouteFinder;
+        _heroMissionTypeFinder = heroMissionTypeFinder;
+        _outfitPlanner = outfitPlanner;
         _playerClanHeroFinder = playerClanHeroFinder;
         _heroEquipmentSets = heroEquipmentSets;
         _logger = loggerFactory.CreateLogger<StealthOutfitRouteLogic>();
@@ -80,24 +86,37 @@ public sealed class StealthOutfitRouteLogic : MissionLogic, IMissionListener
             return;
         }
 
-        HeroEquipmentSlot? slot =
-            _heroEquipmentRouter.ChooseSlot(EncounterType.Stealth, _heroEquipmentSets.FindFilled(hero));
+        // Without a route the stealth outfit stays, unless it is empty.
+        MissionType? missionType = _heroMissionTypeFinder.Find(Mission, agent.Team?.Side ?? BattleSideEnum.None);
+        HeroOutfitRoute route = (missionType == null ? null : _heroOutfitRouteFinder.Find(missionType.Value)) ??
+                                new HeroOutfitRoute(HeroOutfit.Stealth);
+        OutfitPlan plan = _outfitPlanner.Plan(route, _heroEquipmentSets.ReadContents(hero, route.Outfit));
 
-        if (slot == null || slot == HeroEquipmentSlot.Stealth)
+        if (plan.IsWhole(HeroOutfit.Stealth))
         {
             return;
         }
 
+        // Native tints heroes near-black before dressing them for stealth. The new outfit wears the team's colours,
+        // which the visuals refresh below applies.
+        if (agent.Team != null)
+        {
+            agent.SetClothingColor1(agent.Team.Color);
+            agent.SetClothingColor2(agent.Team.Color2);
+        }
+
         agent.UpdateSpawnEquipmentAndRefreshVisuals(
-            _heroEquipmentSets.CopyFor(hero, slot.Value, EncounterType.Stealth));
-        _logger.Debug($"Hero '{hero.StringId}' wears their {slot} equipment instead of their stealth outfit.");
+            _heroEquipmentSets.Compose(hero, plan, _heroEquipmentSets.EquipmentTypeFor(missionType)));
+
+        _logger.Debug($"Hero '{hero.StringId}' wears {plan.WeaponsFrom} weapons and {plan.ArmourFrom} armour " +
+                      $"instead of their stealth outfit for a {missionType} mission.");
     }
 
     private Hero? FindHeroInOwnStealthOutfit(Agent agent)
     {
         Hero? hero = _playerClanHeroFinder.Find(agent.Character);
 
-        return hero != null && ReferenceEquals(agent.SpawnEquipment, hero.StealthEquipment) ? hero : null;
+        return hero != null && _heroEquipmentSets.IsOwnStealthOutfit(hero, agent.SpawnEquipment) ? hero : null;
     }
 
     void IMissionListener.OnEquipItemsFromSpawnEquipmentBegin(Agent agent, Agent.CreationType creationType)

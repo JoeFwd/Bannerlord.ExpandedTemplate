@@ -1,7 +1,7 @@
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.Core;
 
-namespace Bannerlord.ExpandedTemplate.Integration.HeroEquipment;
+namespace Bannerlord.ExpandedTemplate.Integration.HeroOutfits;
 
 /// <summary>
 ///     Finds the heroes whose equipment the player picks, so the mod never overrides it from rosters.

@@ -18,6 +18,48 @@ public class MySubModule : MBSubModuleBase
 }
 ```
 
+## Hero outfits
+
+The player and their clan's heroes wear the equipment sets they edit in the inventory. By default the expanded
+template leaves the game's choice alone, with one exception: a hero is never left in an empty set. When the game
+dresses a hero in an empty stealth set (hideout ambushes, prison breaks, town events), the hero wears their battle
+set instead.
+
+`UseHeroOutfit` chooses the set heroes wear in one kind of mission:
+
+| `MissionType` | Missions |
+|---|---|
+| `FieldBattle` | Battles outside settlements |
+| `Siege` | Siege assaults and defences |
+| `SallyOutBesieged` | The besieged side of a sally-out or relief-force attack (spawned mounted) |
+| `SallyOutBesiegers` | The besiegers in a sally-out or relief-force attack (spawned on foot) |
+| `HideoutAttack` | Hideout attacks |
+| `SettlementStealth` | Stealth missions in settlements, such as prison breaks |
+
+With `fillEmptyGroupsFrom`, the outfit's weapons are used only if it holds a weapon, else all the weapons of the
+other set. Armour works the same way, and the banner, horse and harness always come from the other set.
+
+```cs
+new BannerlordExpandedTemplateApi()
+    .UseHeroOutfit(MissionType.Siege, Outfit.Stealth, fillEmptyGroupsFrom: Outfit.Battle)
+    .UseHeroOutfit(MissionType.SettlementStealth, Outfit.Civilian)
+    .Bind();
+```
+
+When a route makes heroes fight in their stealth set, the inventory accepts battle items in it, except horses and
+harness.
+
+To show what a hero will actually fight in, for example in an inventory preview, keep the preview the API creates:
+
+```cs
+var api = new BannerlordExpandedTemplateApi().UseHeroOutfit(MissionType.Siege, Outfit.Stealth, Outfit.Battle);
+HeroOutfitPreview heroOutfitPreview = api.CreateHeroOutfitPreview();
+api.Bind();
+
+// Later: null when no route makes heroes fight in their stealth set.
+Equipment? siegeEquipment = heroOutfitPreview.FindFightingOutfit(hero, Outfit.Stealth);
+```
+
 ## Logging API
 
 The mod will log a number of information to help you debug issues such as empty equipment templates resulting in "nude" soldiers. By implementing a custom logger and logger factory, you can control how and where log messages are handled.

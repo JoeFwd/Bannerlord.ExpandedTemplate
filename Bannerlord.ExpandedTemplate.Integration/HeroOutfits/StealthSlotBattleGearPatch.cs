@@ -1,11 +1,11 @@
 using System.Reflection;
-using Bannerlord.ExpandedTemplate.Domain.HeroEquipment;
-using Bannerlord.ExpandedTemplate.Domain.HeroEquipment.Model;
+using Bannerlord.ExpandedTemplate.Domain.HeroOutfits;
+using Bannerlord.ExpandedTemplate.Domain.HeroOutfits.Model;
 using Harmony.DependencyInjection.Patches;
 using TaleWorlds.CampaignSystem.ViewModelCollection.Inventory;
 using TaleWorlds.Core;
 
-namespace Bannerlord.ExpandedTemplate.Integration.HeroEquipment;
+namespace Bannerlord.ExpandedTemplate.Integration.HeroOutfits;
 
 /// <summary>
 ///     Lets the inventory put battle items into the stealth outfit when a route makes heroes fight in it. The
@@ -13,11 +13,11 @@ namespace Bannerlord.ExpandedTemplate.Integration.HeroEquipment;
 /// </summary>
 public class StealthSlotBattleGearPatch : IPatch
 {
-    private static IHeroEquipmentRouter _heroEquipmentRouter = null!;
+    private static IFightingOutfitFinder _fightingOutfitFinder = null!;
 
-    public StealthSlotBattleGearPatch(IHeroEquipmentRouter heroEquipmentRouter)
+    public StealthSlotBattleGearPatch(IFightingOutfitFinder fightingOutfitFinder)
     {
-        _heroEquipmentRouter = heroEquipmentRouter;
+        _fightingOutfitFinder = fightingOutfitFinder;
     }
 
     // The SPItemVM constructor sets IsStealthItem and then calls UpdateHintTexts. The patch library only targets
@@ -45,7 +45,7 @@ public class StealthSlotBattleGearPatch : IPatch
             return;
         }
 
-        if (_heroEquipmentRouter.HoldsBattleGear(HeroEquipmentSlot.Stealth))
+        if (_fightingOutfitFinder.FindFightingRoute(HeroOutfit.Stealth) != null)
         {
             __instance.IsStealthItem = true;
         }

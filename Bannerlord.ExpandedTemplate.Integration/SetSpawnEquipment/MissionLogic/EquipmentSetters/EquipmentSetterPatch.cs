@@ -1,7 +1,7 @@
 using System.Reflection;
 using Bannerlord.ExpandedTemplate.Domain.EquipmentPool;
 using Bannerlord.ExpandedTemplate.Domain.Logging.Port;
-using Bannerlord.ExpandedTemplate.Integration.HeroEquipment;
+using Bannerlord.ExpandedTemplate.Integration.HeroOutfits;
 using Bannerlord.ExpandedTemplate.Integration.SetSpawnEquipment.Mappers;
 using Harmony.DependencyInjection.Patches;
 using TaleWorlds.CampaignSystem;

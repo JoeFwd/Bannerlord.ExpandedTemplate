@@ -1,4 +1,17 @@
 ---------------------------------------------------------------------------------------------------
+Version: Unreleased
+Game Versions: v1.5.7
+
+Features:
+* Added BannerlordExpandedTemplateApi.UseHeroOutfit(MissionType, Outfit, fillEmptyGroupsFrom) to choose
+  which equipment set the player clan's heroes wear in field battles, sieges, both sides of a sally-out,
+  hideout attacks and settlement stealth missions. With fillEmptyGroupsFrom, an outfit's empty weapon or
+  armour group is taken whole from another set.
+* Added BannerlordExpandedTemplateApi.CreateHeroOutfitPreview() so UI code can show the equipment a
+  hero fights in.
+* The inventory accepts battle items in the stealth set when a route makes heroes fight in it.
+* Heroes the game dresses in an empty stealth set wear their battle set instead.
+---------------------------------------------------------------------------------------------------
 Version: 2.0.0
 Game Versions: v1.4.6
 
