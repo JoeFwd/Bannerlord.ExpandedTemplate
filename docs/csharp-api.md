@@ -34,7 +34,7 @@ set instead.
 | `SallyOutBesieged` | The besieged side of a sally-out or relief-force attack (spawned mounted) |
 | `SallyOutBesiegers` | The besiegers in a sally-out or relief-force attack (spawned on foot) |
 | `HideoutAttack` | Hideout attacks |
-| `SettlementStealth` | Stealth missions in settlements, such as prison breaks |
+| `SettlementStealth` | Stealth missions in settlements, such as prison breaks, and walking a town in disguise. A route here replaces the game's disguise outfit |
 
 With `fillEmptyGroupsFrom`, the outfit's weapons are used only if it holds a weapon, else all the weapons of the
 other set. Armour works the same way, and the banner, horse and harness always come from the other set.

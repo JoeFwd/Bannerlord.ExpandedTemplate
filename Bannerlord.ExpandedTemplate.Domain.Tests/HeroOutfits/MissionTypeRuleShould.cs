@@ -62,12 +62,21 @@ public class MissionTypeRuleShould
     }
 
     [Test]
+    public void ClassifyWalkingASettlementInDisguiseAsSettlementStealth()
+    {
+        MissionType? missionType = _missionTypeRule.Classify(Facts(isPlayerDisguised: true, isFriendly: true));
+
+        Assert.That(missionType, Is.EqualTo(MissionType.SettlementStealth));
+    }
+
+    [Test]
     public void GiveNoMissionTypeToAPeacefulVisit()
     {
         Assert.That(_missionTypeRule.Classify(Facts(isFriendly: true)), Is.Null);
     }
 
     private static MissionFacts Facts(bool isSallyOut = false, bool isHeroOnBesiegedSide = false,
-        bool isSiegeBattle = false, bool isHideout = false, bool isStealthMode = false, bool isFriendly = false) =>
-        new(isSallyOut, isHeroOnBesiegedSide, isSiegeBattle, isHideout, isStealthMode, isFriendly);
+        bool isSiegeBattle = false, bool isHideout = false, bool isStealthMode = false, bool isPlayerDisguised = false,
+        bool isFriendly = false) =>
+        new(isSallyOut, isHeroOnBesiegedSide, isSiegeBattle, isHideout, isStealthMode, isPlayerDisguised, isFriendly);
 }

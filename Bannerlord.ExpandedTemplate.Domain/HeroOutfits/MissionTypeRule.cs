@@ -30,7 +30,7 @@ public sealed class MissionTypeRule
             return MissionType.HideoutAttack;
         }
 
-        if (facts.IsStealthMode)
+        if (facts.IsStealthMode || facts.IsPlayerDisguised)
         {
             return MissionType.SettlementStealth;
         }

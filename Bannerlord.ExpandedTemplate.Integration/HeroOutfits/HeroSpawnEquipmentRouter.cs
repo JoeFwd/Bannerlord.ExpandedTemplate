@@ -38,8 +38,14 @@ public sealed class HeroSpawnEquipmentRouter
     {
         Hero? hero = _playerClanHeroFinder.Find(agentBuildData.AgentCharacter);
 
-        // Equipment chosen by mission code, such as tournament, arena or disguise gear, stays.
-        if (hero == null || agentBuildData.AgentOverridenSpawnEquipment != null || Mission.Current == null)
+        if (hero == null || Mission.Current == null)
+        {
+            return;
+        }
+
+        // Equipment chosen by mission code, such as tournament or arena gear, stays. The game's disguise is the
+        // exception: it is how native dresses the player for settlement stealth, which a route may choose instead.
+        if (agentBuildData.AgentOverridenSpawnEquipment != null && !IsDisguisedPlayer(hero))
         {
             return;
         }
@@ -60,5 +66,10 @@ public sealed class HeroSpawnEquipmentRouter
 
         _logger.Debug($"Hero '{hero.StringId}' spawns with {plan.WeaponsFrom} weapons and {plan.ArmourFrom} armour " +
                       $"for a {missionType} mission.");
+    }
+
+    private static bool IsDisguisedPlayer(Hero hero)
+    {
+        return hero == Hero.MainHero && Campaign.Current.IsMainHeroDisguised;
     }
 }

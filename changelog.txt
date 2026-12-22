@@ -11,6 +11,8 @@ Features:
   hero fights in.
 * The inventory accepts battle items in the stealth set when a route makes heroes fight in it.
 * Heroes the game dresses in an empty stealth set wear their battle set instead.
+* Walking a town in disguise counts as a settlement stealth mission. A SettlementStealth route replaces
+  the game's disguise outfit; without one, the disguise stays.
 ---------------------------------------------------------------------------------------------------
 Version: 2.0.0
 Game Versions: v1.4.6

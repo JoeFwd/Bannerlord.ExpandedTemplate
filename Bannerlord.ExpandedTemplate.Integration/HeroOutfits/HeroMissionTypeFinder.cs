@@ -1,5 +1,6 @@
 using Bannerlord.ExpandedTemplate.Domain.HeroOutfits;
 using Bannerlord.ExpandedTemplate.Domain.HeroOutfits.Model;
+using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Encounters;
 using TaleWorlds.CampaignSystem.Settlements;
 using TaleWorlds.Core;
@@ -31,6 +32,7 @@ public sealed class HeroMissionTypeFinder
             mission.IsSiegeBattle,
             IsAtHideout(),
             mission.Mode == MissionMode.Stealth,
+            Campaign.Current?.IsMainHeroDisguised == true,
             mission.IsFriendlyMission);
 
         return _missionTypeRule.Classify(facts);
